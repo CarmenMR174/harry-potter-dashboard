@@ -1,0 +1,453 @@
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harry Potter Dashboard</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Accordion styling for chapters */
+        .chapter-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-in-out;
+        }
+        .chapter-header.active .chapter-content {
+            max-height: 500px; /* Large enough for content */
+        }
+        /* Arrow icon rotation */
+        .arrow-icon {
+            transition: transform 0.3s ease;
+        }
+        .chapter-header.active .arrow-icon {
+            transform: rotate(180deg);
+        }
+        
+        /* Memory Game Styles */
+        .memory-card-container {
+            perspective: 1000px;
+        }
+        .memory-card-inner {
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+        .memory-card.flipped .memory-card-inner {
+            transform: rotateY(180deg);
+        }
+        .memory-card-front, .memory-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .memory-card-front {
+            background-color: #6d28d9; /* purple-700 */
+            color: white;
+            transform: rotateY(0deg);
+            font-size: 2.5rem;
+        }
+        .memory-card-back {
+            background-color: white;
+            color: #1e3a8a; /* blue-900 */
+            transform: rotateY(180deg);
+            font-size: 2.5rem;
+        }
+
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 min-h-screen p-6 font-sans">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-8">
+            <h1 class="text-5xl font-extrabold text-yellow-400 mb-2 tracking-wide">Harry Potter and the Sorcerer's Stone</h1>
+            <p class="text-xl text-purple-200">Interactive Book Dashboard</p>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex flex-wrap gap-2 mb-6 justify-center">
+            <button onclick="showSection('characters')" id="btn-characters" class="px-6 py-3 rounded-lg font-bold transition-all shadow-md bg-yellow-400 text-purple-900">Characters</button>
+            <button onclick="showSection('chapters')" id="btn-chapters" class="px-6 py-3 rounded-lg font-bold transition-all bg-white bg-opacity-10 text-white hover:bg-opacity-20">Chapters</button>
+            <button onclick="showSection('themes')" id="btn-themes" class="px-6 py-3 rounded-lg font-bold transition-all bg-white bg-opacity-10 text-white hover:bg-opacity-20">Themes</button>
+            <button onclick="showSection('quiz')" id="btn-quiz" class="px-6 py-3 rounded-lg font-bold transition-all bg-white bg-opacity-10 text-white hover:bg-opacity-20">Quiz</button>
+            <button onclick="showSection('memory')" id="btn-memory" class="px-6 py-3 rounded-lg font-bold transition-all bg-white bg-opacity-10 text-white hover:bg-opacity-20">Memory Game</button>
+        </div>
+
+        <!-- Main Content Container -->
+        <div class="bg-white rounded-xl shadow-2xl p-8 transition-all duration-300" id="content">
+            <!-- Content is injected here -->
+        </div>
+    </div>
+
+    <script>
+        // Dashboard Data (English Translation)
+        var data = {
+            characters: [
+                {name: "Harry Potter", house: "Gryffindor", desc: "The Boy Who Lived. An orphan who discovers he is a wizard.", traits: "Brave, loyal, determined"},
+                {name: "Hermione Granger", house: "Gryffindor", desc: "Brilliant witch born to Muggle parents.", traits: "Intelligent, studious, logical"},
+                {name: "Ron Weasley", house: "Gryffindor", desc: "Harry's first friend at Hogwarts.", traits: "Loyal, humorous, sacrificing"},
+                {name: "Albus Dumbledore", house: "Gryffindor", desc: "Hogwarts Headmaster, considered the greatest wizard of his time.", traits: "Wise, powerful, enigmatic"},
+                {name: "Severus Snape", house: "Slytherin", desc: "Potions Master. Shows immediate dislike for Harry.", traits: "Mysterious, severe, complex"},
+                {name: "Rubeus Hagrid", house: "Gryffindor", desc: "Keeper of Keys and Grounds at Hogwarts.", traits: "Kind, protective, clumsy"}
+            ],
+            chapters: [
+                {num: 1, title: "The Boy Who Lived", summary: "Voldemort attacks the Potters; Harry survives with his scar. Dumbledore leaves baby Harry with the Dursleys.", key: "Introduction to the magical world and the mystery of Harry's survival."},
+                {num: 2, title: "The Vanishing Glass", summary: "Harry lives miserably with the Dursleys. Shows his first signs of accidental magic, like making glass vanish at the zoo.", key: "First hints of Harry's magical abilities."},
+                {num: 3, title: "The Letters from No One", summary: "Mysterious letters arrive addressed to Harry. The Dursleys desperately flee so Harry cannot read them, ending up in a seaside hut.", key: "Increasing tension and the impending revelation of the truth."},
+                {num: 4, title: "The Keeper of the Keys", summary: "Hagrid arrives on Harry's 11th birthday, tells him he's a wizard, and reveals the truth about his parents' death and his fame.", key: "Harry discovers his heritage and destiny."},
+                {num: 5, title: "Diagon Alley", summary: "Harry visits Diagon Alley to buy his supplies. He goes to Gringotts, buys his wand at Ollivanders, and first meets Draco Malfoy.", key: "Harry's first contact with the wizarding society and culture."},
+                {num: 6, title: "The Journey from Platform Nine and Three-Quarters", summary: "Harry boards the Hogwarts Express. He meets Ron Weasley and Hermione Granger; key friendships and rivalries are formed.", key: "Formation of the main trio."},
+                {num: 7, title: "The Sorting Hat", summary: "Students are sorted into the four Houses. Harry is tempted by Slytherin but chooses Gryffindor.", key: "Harry finds his place at Hogwarts."},
+                {num: 8, title: "The Potions Master", summary: "Classes begin. Snape shows immediate dislike for Harry. Harry discovers his natural flying talent and becomes the youngest Seeker.", key: "Conflict with Snape begins; Harry's talent emerges."},
+                {num: 9, title: "The Midnight Duel", summary: "Harry, Ron, Hermione, and Neville accidentally discover Fluffy, the three-headed dog, guarding a trapdoor.", key: "Discovery of the central mystery being protected at Hogwarts."},
+                {num: 10, title: "Halloween", summary: "A mountain troll enters the castle. Harry and Ron save Hermione, and the three become inseparable friends.", key: "Consolidation of the trio's friendship."},
+                {num: 11, title: "Quidditch", summary: "Harry plays his first Quidditch match. They think they see Snape trying to curse his broom, increasing suspicion.", key: "Harry proves his skill and the mystery deepens."},
+                {num: 12, title: "The Mirror of Erised", summary: "Harry discovers the Mirror of Erised, which shows the deepest desire of the heart: his family. Dumbledore warns him about obsessing over dreams.", key: "Exploration of Harry's desires and pain."},
+                {num: 13, title: "Nicolas Flamel", summary: "The trio finally discovers that Nicolas Flamel is the creator of the Sorcerer's Stone, the guarded object.", key: "The mystery of the protected object is solved."},
+                {num: 14, title: "Norbert the Norwegian Ridgeback", summary: "Hagrid illegally hatches a dragon egg. The kids help him get rid of it but are caught and punished.", key: "Consequences of breaking rules; demonstration of loyalty to Hagrid."},
+                {num: 15, title: "The Forbidden Forest", summary: "During detention, Harry finds a cloaked figure drinking unicorn blood. A centaur warns him that Voldemort is near.", key: "Direct evidence of Voldemort's presence."},
+                {num: 16, title: "Through the Trapdoor", summary: "Believing Snape is going to steal the Stone, the trio goes through the trapdoor, facing magical protections (Wizard's Chess, Devil's Snare).", key: "Proof of the trio's bravery and teamwork."},
+                {num: 17, title: "The Man with Two Faces", summary: "Harry confronts Professor Quirrell, who has been harbouring Voldemort on the back of his head. Harry defeats Quirrell thanks to his mother's protective love.", key: "The climax and the final triumph of love over evil."}
+            ],
+            themes: [
+                {
+                    title: "The Power of Love", 
+                    icon: "❤️", 
+                    desc: "Love is presented as the most powerful magic, capable of creating protection that even Voldemort's dark magic cannot penetrate. Lily Potter's protection saves Harry.",
+                    examples: "Lily Potter's sacrifice; Harry burns Quirrell with the simple touch of his skin due to the protective enchantment; Dumbledore explains the power within Harry.",
+                    significance: "Establishes the central theme of the entire series: love is the greatest force against evil and selfishness."
+                },
+                {
+                    title: "Friendship and Loyalty", 
+                    icon: "🤝", 
+                    desc: "The relationship between Harry, Ron, and Hermione demonstrates that strength lies in unity and mutual support. The three are vital to overcoming challenges.",
+                    examples: "Rescuing Hermione from the troll; Ron's sacrifice in Wizard's Chess; Hermione's logic to overcome Snape's challenges and the Devil's Snare.",
+                    significance: "True friendship demands sacrifice, trust, and is a fundamental pillar for facing danger."
+                },
+                {
+                    title: "Identity and Belonging", 
+                    icon: "🏠", 
+                    desc: "Harry goes from an outcast in the Muggle world to the 'Boy Who Lived' in the wizarding world. His journey is about finding his true home and accepting his identity.",
+                    examples: "Harry's suffering with the Dursleys; the Sorting Hat ceremony and his choice of Gryffindor; Hogwarts as the first place Harry feels 'at home'.",
+                    significance: "The place where you belong is not necessarily where you were born, but where you are accepted and valued for who you truly are."
+                },
+                {
+                    title: "Courage vs. Intellect", 
+                    icon: "🦁🧠", 
+                    desc: "The book balances the importance of bravery (Harry/Ron) with the necessity of logic and intelligence (Hermione). Both are required for success, as seen in the Sorcerer's Stone tests.",
+                    examples: "Ron winning the Chess (tactical logic) and sacrificing himself (bravery); Hermione solving the potions riddle (intellect); Harry confronting Quirrell (courage).",
+                    significance: "Courage and intelligence are complementary; one cannot truly triumph without the other."
+                },
+            ],
+            quiz: [
+                {q: "What is hidden beneath the trapdoor on the third floor?", opts: ["The Four Founders' Cup", "The Sorcerer's Stone", "A Horcrux", "The Marauder's Map"], ans: 1},
+                {q: "What position does Harry play on the Gryffindor Quidditch team?", opts: ["Chaser", "Beater", "Seeker", "Keeper"], ans: 2},
+                {q: "Who turns out to be the true villain trying to steal the guarded object?", opts: ["Snape", "Draco Malfoy", "Professor Quirrell", "Lord Voldemort"], ans: 2},
+                {q: "What does Harry see when he looks into the Mirror of Erised?", opts: ["A mountain of gold", "Defeating Voldemort", "His parents", "Being the world's greatest wizard"], ans: 2},
+                {q: "How many points is catching the Golden Snitch worth in Quidditch?", opts: ["50", "100", "150", "200"], ans: 2}
+            ]
+        };
+
+        var quiz = {current: 0, score: 0, started: false, answered: false, selected: -1};
+        var memory = {cards: [], flipped: [], matched: [], score: 0};
+
+        // Main function to switch sections
+        function showSection(section) {
+            var btns = ['characters', 'chapters', 'themes', 'quiz', 'memory'];
+            btns.forEach(function(b) {
+                var el = document.getElementById('btn-' + b);
+                // Active button class
+                var activeClass = 'bg-yellow-400 text-purple-900 shadow-xl scale-105';
+                // Inactive button class
+                var inactiveClass = 'bg-white bg-opacity-10 text-white hover:bg-opacity-20';
+
+                if (b === section) {
+                    el.className = 'px-6 py-3 rounded-lg font-bold transition-all shadow-md ' + activeClass;
+                } else {
+                    el.className = 'px-6 py-3 rounded-lg font-bold transition-all shadow-md ' + inactiveClass;
+                }
+            });
+
+            var contentEl = document.getElementById('content');
+            contentEl.classList.add('opacity-0');
+
+            setTimeout(function() {
+                if (section === 'characters') showCharacters();
+                else if (section === 'chapters') showChapters();
+                else if (section === 'themes') showThemes();
+                else if (section === 'quiz') showQuiz();
+                else if (section === 'memory') showMemory();
+                
+                contentEl.classList.remove('opacity-0');
+            }, 150); // Short delay for transition
+        }
+
+        // -----------------------
+        // Content Functions
+        // -----------------------
+
+        // CHARACTERS
+        function showCharacters() {
+            var html = '<h2 class="text-3xl font-bold text-purple-900 mb-6">Main Characters</h2><div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">';
+            data.characters.forEach(function(c) {
+                var houseColor = c.house === 'Gryffindor' ? 'bg-red-100 text-red-800 border-red-300' : 'bg-green-100 text-green-800 border-green-300';
+                html += '<div class="bg-white border-2 rounded-xl p-5 shadow-lg hover:shadow-xl transition-shadow">';
+                html += '<div class="flex justify-between items-start mb-3">';
+                html += '<h3 class="text-xl font-extrabold text-blue-900">' + c.name + '</h3>';
+                html += '<span class="px-3 py-1 rounded-full text-sm font-semibold ' + houseColor + '">' + c.house + '</span></div>';
+                html += '<p class="text-gray-700 mb-3 text-sm italic">' + c.desc + '</p>';
+                html += '<p class="text-sm text-purple-600 font-medium">Traits: <span class="font-normal text-gray-600">' + c.traits + '</span></p></div>';
+            });
+            html += '</div>';
+            document.getElementById('content').innerHTML = html;
+        }
+
+        // CHAPTERS (IMPROVED ACCORDION)
+        function showChapters() {
+            var html = '<h2 class="text-3xl font-bold text-purple-900 mb-6">Complete Chapter Guide</h2>';
+            html += '<div class="space-y-3">';
+            data.chapters.forEach(function(ch) {
+                // Chapter header (for collapsing/expanding)
+                html += `<div class="bg-purple-50 rounded-xl shadow-md border border-purple-200 chapter-header" id="chapter-${ch.num}">
+                    <button onclick="toggleChapter(${ch.num})" class="w-full text-left p-4 flex justify-between items-center hover:bg-purple-100 rounded-xl transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="bg-purple-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm flex-shrink-0">${ch.num}</span>
+                            <span class="text-lg font-bold text-purple-900">${ch.title}</span>
+                        </div>
+                        <span class="arrow-icon text-purple-600 text-2xl">▼</span>
+                    </button>
+                    
+                    <!-- Accordion Content -->
+                    <div class="chapter-content px-4">
+                        <div class="pb-4 border-t border-purple-100 space-y-3">
+                            <p class="text-sm text-gray-700"><span class="font-semibold text-purple-700">Summary:</span> ${ch.summary}</p>
+                            <p class="text-sm text-indigo-700 bg-indigo-100 p-2 rounded font-medium"><span class="font-bold">Key Plot Point:</span> ${ch.key}</p>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            html += '</div>';
+            document.getElementById('content').innerHTML = html;
+        }
+
+        function toggleChapter(num) {
+            var header = document.getElementById('chapter-' + num);
+            var content = header.querySelector('.chapter-content');
+            
+            // If already active, deactivate it.
+            if (header.classList.contains('active')) {
+                header.classList.remove('active');
+                content.style.maxHeight = '0';
+            } else {
+                // Optional: Close all other accordions before opening this one
+                document.querySelectorAll('.chapter-header.active').forEach(function(activeHeader) {
+                    if (activeHeader.id !== 'chapter-' + num) {
+                        activeHeader.classList.remove('active');
+                        activeHeader.querySelector('.chapter-content').style.maxHeight = '0';
+                    }
+                });
+
+                // Open the accordion
+                header.classList.add('active');
+                // Set max-height to scrollHeight for natural transition
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        }
+
+        // THEMES
+        function showThemes() {
+            var html = '<h2 class="text-3xl font-bold text-purple-900 mb-6">Central Themes - Deep Analysis</h2>';
+            html += '<div class="grid md:grid-cols-2 gap-6">';
+            data.themes.forEach(function(t) {
+                html += '<div class="bg-gradient-to-tr from-purple-100 to-indigo-50 border-2 border-purple-300 rounded-xl p-6 shadow-xl hover:scale-[1.02] transition-transform">';
+                html += '<div class="flex items-center gap-4 mb-4">';
+                html += '<span class="text-5xl flex-shrink-0">' + t.icon + '</span>';
+                html += '<div><h3 class="text-2xl font-bold text-blue-900">' + t.title + '</h3></div></div>';
+                
+                html += '<p class="text-gray-800 mb-3">' + t.desc + '</p>';
+                
+                html += '<div class="bg-purple-200 p-3 rounded-lg mb-3">';
+                html += '<p class="text-sm font-semibold text-purple-900 mb-1">Key Examples:</p>';
+                html += '<p class="text-sm text-gray-700">' + t.examples + '</p></div>';
+                
+                html += '<div class="bg-indigo-200 p-3 rounded-lg">';
+                html += '<p class="text-sm font-semibold text-indigo-900 mb-1">Significance:</p>';
+                html += '<p class="text-sm text-gray-700">' + t.significance + '</p></div>';
+                
+                html += '</div>';
+            });
+            html += '</div>';
+            document.getElementById('content').innerHTML = html;
+        }
+
+
+        // -----------------------
+        // Quiz Logic
+        // -----------------------
+        function showQuiz() {
+            if (!quiz.started) {
+                var msg = quiz.score > 0 ? 'You scored ' + quiz.score + ' out of ' + data.quiz.length + ' points on your last attempt.' : 'Test your knowledge of the Sorcerer\'s Stone!';
+                var html = '<h2 class="text-3xl font-bold text-purple-900 mb-6">Trivia Quiz</h2>';
+                html += '<div class="text-center py-12"><h3 class="text-2xl font-bold mb-8 text-gray-800">' + msg + '</h3>';
+                html += '<button onclick="startQuiz()" class="bg-purple-600 text-white px-10 py-4 rounded-full font-bold text-xl shadow-lg hover:bg-purple-700 transition-colors">Start Quiz</button></div>';
+                document.getElementById('content').innerHTML = html;
+            } else {
+                var q = data.quiz[quiz.current];
+                var html = '<div class="flex justify-between items-center mb-6"><h2 class="text-3xl font-bold text-purple-900">Question ' + (quiz.current + 1) + ' of ' + data.quiz.length + '</h2>';
+                html += '<p class="text-2xl font-extrabold text-blue-800">Score: ' + quiz.score + '</p></div>';
+                
+                html += '<div class="bg-purple-100 p-8 rounded-xl shadow-inner mb-6">';
+                html += '<h3 class="text-xl md:text-2xl font-bold mb-6 text-purple-900">' + q.q + '</h3>';
+                
+                q.opts.forEach(function(opt, i) {
+                    var btnClass = 'w-full p-4 rounded-lg text-left font-semibold mb-3 transition-all duration-300 transform ';
+                    
+                    if (quiz.answered) {
+                        if (i === q.ans) btnClass += 'bg-green-500 text-white shadow-xl scale-[1.01]';
+                        else if (i === quiz.selected) btnClass += 'bg-red-500 text-white shadow-xl scale-[1.01]';
+                        else btnClass += 'bg-gray-200 text-gray-600 cursor-not-allowed';
+                    } else {
+                        btnClass += 'bg-white border-2 border-purple-300 text-gray-800 hover:bg-purple-200 hover:border-purple-500 active:scale-[0.98]';
+                    }
+                    html += '<button ' + (quiz.answered ? 'disabled' : '') + ' onclick="answerQuiz(' + i + ')" class="' + btnClass + '">' + opt + '</button>';
+                });
+                
+                html += '</div>';
+                
+                if (quiz.answered) {
+                    html += '<div class="text-center"><button onclick="nextQuiz()" class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold text-lg hover:bg-blue-700 shadow-lg">Next Question</button></div>';
+                }
+                document.getElementById('content').innerHTML = html;
+            }
+        }
+
+        function startQuiz() {
+            quiz = {current: 0, score: 0, started: true, answered: false, selected: -1};
+            showQuiz();
+        }
+
+        function answerQuiz(idx) {
+            if (quiz.answered) return;
+            quiz.selected = idx;
+            quiz.answered = true;
+            if (idx === data.quiz[quiz.current].ans) quiz.score++;
+            showQuiz();
+        }
+
+        function nextQuiz() {
+            if (quiz.current < data.quiz.length - 1) {
+                quiz.current++;
+                quiz.answered = false;
+                quiz.selected = -1;
+            } else {
+                quiz.started = false; // Ends the Quiz
+            }
+            showQuiz();
+        }
+
+        // -----------------------
+        // Memory Game Logic
+        // -----------------------
+
+        function showMemory() {
+            if (memory.cards.length === 0 || memory.matched.length === memory.cards.length) {
+                var message = memory.matched.length === memory.cards.length && memory.cards.length > 0
+                    ? `🎉 You won! Score: ${memory.score} points. Congratulations!`
+                    : 'Find all the pairs of magical icons!';
+
+                var html = '<h2 class="text-3xl font-bold text-purple-900 mb-6">Magical Memory Game</h2>';
+                html += '<div class="text-center py-12"><h3 class="text-2xl font-bold mb-8 text-gray-800">' + message + '</h3>';
+                html += '<button onclick="startMemory()" class="bg-blue-600 text-white px-10 py-4 rounded-full font-bold text-xl shadow-lg hover:bg-blue-700 transition-colors">Start New Game</button></div>';
+                document.getElementById('content').innerHTML = html;
+            } else {
+                var html = '<h2 class="text-3xl font-bold text-purple-900 mb-6">Magical Memory Game</h2>';
+                html += '<p class="text-xl font-bold mb-6 text-blue-800">Score: ' + memory.score + ' points</p>';
+                html += '<div class="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-4 gap-4">';
+                
+                memory.cards.forEach(function(card) {
+                    var isFlipped = memory.flipped.indexOf(card.id) !== -1;
+                    var isMatched = memory.matched.indexOf(card.id) !== -1;
+                    var cardState = isMatched ? 'matched' : (isFlipped ? 'flipped' : 'unflipped');
+
+                    var cardClass = (isFlipped || isMatched) ? 'flipped' : '';
+
+                    html += `<div class="memory-card-container aspect-square">
+                                <button onclick="flipMemory(${card.id})" 
+                                        class="memory-card w-full h-full rounded-xl shadow-xl transition-all duration-500 hover:shadow-2xl ${cardClass} ${isMatched ? 'cursor-default opacity-70' : ''}" 
+                                        style="pointer-events: ${memory.flipped.length === 2 || isMatched ? 'none' : 'auto'};">
+                                    <div class="memory-card-inner w-full h-full">
+                                        <!-- Front Face (Hidden) -->
+                                        <div class="memory-card-front rounded-xl text-3xl sm:text-4xl">
+                                            ?
+                                        </div>
+                                        <!-- Back Face (Shows the icon) -->
+                                        <div class="memory-card-back rounded-xl text-3xl sm:text-4xl">
+                                            ${card.icon}
+                                        </div>
+                                    </div>
+                                </button>
+                            </div>`;
+                });
+                html += '</div>';
+                document.getElementById('content').innerHTML = html;
+            }
+        }
+
+        function startMemory() {
+            var icons = ["⚡", "🦉", "📚", "🧙", "🏰", "🧹", "🦁", "🐍"];
+            var cards = [];
+            icons.forEach(function(icon, i) {
+                // Create two copies of each icon with unique identifiers
+                cards.push({id: i * 2, icon: icon, match: i});
+                cards.push({id: i * 2 + 1, icon: icon, match: i});
+            });
+            // Fisher-Yates shuffle algorithm
+            for (var i = cards.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = cards[i];
+                cards[i] = cards[j];
+                cards[j] = temp;
+            }
+            memory = {cards: cards, flipped: [], matched: [], score: 0};
+            showMemory();
+        }
+
+        function flipMemory(id) {
+            // Prevent flipping already matched cards or already flipped cards (no more than two)
+            if (memory.matched.indexOf(id) !== -1 || memory.flipped.indexOf(id) !== -1 || memory.flipped.length >= 2) return;
+
+            // Flip the card
+            memory.flipped.push(id);
+            showMemory();
+
+            if (memory.flipped.length === 2) {
+                // Compare the two flipped cards
+                var card1 = memory.cards.find(c => c.id === memory.flipped[0]);
+                var card2 = memory.cards.find(c => c.id === memory.flipped[1]);
+
+                if (card1.match === card2.match) {
+                    // Match!
+                    memory.matched.push(memory.flipped[0], memory.flipped[1]);
+                    memory.flipped = []; // Clear for the next attempt
+                    memory.score += 10;
+                    showMemory(); // Refresh immediately to show matched
+                } else {
+                    // No match, leave them flipped for a moment
+                    memory.score = Math.max(0, memory.score - 1);
+                    setTimeout(function() {
+                        memory.flipped = []; // Flip back down
+                        showMemory();
+                    }, 1000); // 1 second
+                }
+            }
+        }
+
+        // Initial Load
+        document.addEventListener('DOMContentLoaded', function() {
+            showSection('characters');
+        });
+    </script>
+</body>
+</html>
